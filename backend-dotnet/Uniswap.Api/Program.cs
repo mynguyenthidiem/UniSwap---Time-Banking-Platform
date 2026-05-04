@@ -8,11 +8,12 @@ using Uniswap.Api.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ── Controllers + camelCase JSON ───────────────────────────────────────────
+// ── Controllers + snake_case JSON ─────────────────────────────────────────
 builder.Services.AddControllers()
     .AddJsonOptions(o =>
     {
-        o.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+        o.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower;
+        o.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
         o.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
     });
 
