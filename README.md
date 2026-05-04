@@ -39,11 +39,18 @@ We operate using the Agile/Scrum framework to ensure continuous delivery and hig
 * Axios (HTTP Client)
 * Google OAuth 2.0 (`@react-oauth/google`)
 
-**Backend:**
+**Backend (Node.js – original):**
 * Node.js & Express.js
 * MySQL (Raw SQL with `mysql2` connection pool)
 * JWT (JSON Web Tokens) & bcrypt (Password Hashing)
 * Google Auth Library
+
+**Backend (.NET – new):**
+* ASP.NET Core 8 Web API
+* Entity Framework Core 8 + SQL Server
+* JWT Bearer Authentication (`Microsoft.AspNetCore.Authentication.JwtBearer`)
+* BCrypt.Net-Next (password hashing)
+* Google OAuth2 userinfo endpoint (access_token flow)
 
 
 ---
@@ -158,3 +165,93 @@ Bản ngắn gọn để tạo jwt
 ```
 Hãy hướng dẫn tôi cách tạo một JWT trong ứng dụng Node.js bằng thư viện jsonwebtoken.
 ```
+
+---
+
+## 🆕 .NET Backend (ASP.NET Core 8 + EF Core + SQL Server)
+
+The new .NET backend lives in **`backend-dotnet/Uniswap.Api/`** and exposes the **same REST API contract** as the Node.js backend so the React frontend works without changes.
+
+### Prerequisites
+| Tool | Version |
+|------|---------|
+| .NET SDK | 8.0 |
+| SQL Server | 2019 / 2022 / Express / LocalDB / Docker |
+
+### 1️⃣ Configure connection string & secrets
+
+Edit **`backend-dotnet/Uniswap.Api/appsettings.Development.json`** (template already included):
+
+```json
+{
+  "ConnectionStrings": {
+    "Default": "Server=localhost;Database=uniswap_db;User Id=sa;Password=YOUR_SA_PASSWORD;TrustServerCertificate=True;"
+  },
+  "Jwt": {
+    "Secret": "uniswap_super_secret_key_2026_dotnet",
+    "ExpiresMinutes": 60
+  },
+  "Google": {
+    "ClientId": "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
+  }
+}
+```
+
+> ⚠️ **Never commit real secrets.** Use `dotnet user-secrets` for production-like development:
+> ```bash
+> cd backend-dotnet/Uniswap.Api
+> dotnet user-secrets set "Jwt:Secret" "your-real-secret"
+> dotnet user-secrets set "ConnectionStrings:Default" "your-connection-string"
+> ```
+
+### 2️⃣ Set up the database
+
+**Option A – EF Core Migrations (recommended):**
+```bash
+cd backend-dotnet/Uniswap.Api
+dotnet tool install --global dotnet-ef --version 8.0.*
+dotnet ef database update
+```
+
+**Option B – Manual T-SQL script:**
+Run `backend-dotnet/Uniswap.Api/Database/init_db_sqlserver.sql` against your SQL Server instance using SSMS or `sqlcmd`.
+
+### 3️⃣ Run the .NET backend
+
+```bash
+cd backend-dotnet/Uniswap.Api
+dotnet run
+```
+
+The API listens on **http://localhost:5000** by default (same port as the Node backend).
+
+### 📡 API Endpoints (base URL: `http://localhost:5000`)
+
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| POST | `/api/register` | ❌ | Register with email + password |
+| POST | `/api/login` | ❌ | Login, returns JWT |
+| POST | `/api/google-auth` | ❌ | Login/register via Google access_token |
+| GET | `/api/me` | ✅ | Get current user profile |
+| PATCH | `/api/me` | ✅ | Update profile |
+| PATCH | `/api/me/password` | ✅ | Change password |
+| PATCH | `/api/me/avatar` | ✅ | Update avatar |
+| GET | `/api/services` | ✅ | List available services |
+| GET | `/api/services/{id}` | ✅ | Get one service |
+| GET | `/api/services/{id}/reviews` | ✅ | Reviews for a service |
+| GET | `/api/my-services` | ✅ | Current user's services |
+| POST | `/api/services` | ✅ | Create a service |
+| GET | `/api/bookings/my-requests` | ✅ | My bookings (as requester) |
+| GET | `/api/bookings/my-offers` | ✅ | My bookings (as provider) |
+| POST | `/api/bookings` | ✅ | Create a booking |
+| PATCH | `/api/bookings/{id}/{action}` | ✅ | confirm / cancel / complete |
+| POST | `/api/reviews` | ✅ | Submit a review |
+| POST | `/api/reports` | ✅ | Submit a report |
+| GET | `/api/reports` | ✅ Admin | List all reports |
+| PATCH | `/api/reports/{id}` | ✅ Admin | Update report status |
+| GET | `/api/admin/users` | ✅ Admin | List all users |
+| GET | `/api/users/{id}` | ✅ | Get a user by ID |
+| GET | `/api/users/{id}/services` | ✅ | Services by a user |
+| GET | `/api/users/{id}/reviews` | ✅ | Reviews of a user |
+
+All JSON responses use **camelCase** property names to match frontend expectations.

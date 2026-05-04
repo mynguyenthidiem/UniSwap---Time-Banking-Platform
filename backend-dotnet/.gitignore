@@ -1,0 +1,18 @@
+## .NET Core
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+*.swp
+
+## EF Core
+# Generated migration snapshots are committed; generated binaries are not
+
+## Sensitive config – never commit real secrets
+# appsettings.Development.json contains template values and IS committed
+# Use dotnet user-secrets for real dev secrets
+
+## Build output
+publish/

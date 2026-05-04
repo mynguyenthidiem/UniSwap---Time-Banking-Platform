@@ -1,0 +1,9 @@
+## Node
+node_modules/
+.env
+
+## .NET
+backend-dotnet/**/bin/
+backend-dotnet/**/obj/
+backend-dotnet/**/*.user
+backend-dotnet/**/.vs/
