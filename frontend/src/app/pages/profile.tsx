@@ -85,7 +85,7 @@ export function Profile() {
     try {
       await apiFetch('/api/me/password', {
         method: 'PATCH',
-        body: JSON.stringify({ currentPassword, newPassword }),
+        body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
       });
       toast.success('Đổi mật khẩu thành công!');
       setShowPasswordModal(false);

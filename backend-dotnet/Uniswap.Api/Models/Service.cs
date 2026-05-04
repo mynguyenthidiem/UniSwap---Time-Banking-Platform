@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 
 namespace Uniswap.Api.Models;
 
@@ -39,8 +40,10 @@ public class Service
     [Column("created_at")]
     public DateTime CreatedAt { get; set; }
 
+    [JsonIgnore]
     [ForeignKey("UserId")]
     public User? User { get; set; }
 
+    [JsonIgnore]
     public ICollection<Booking> Bookings { get; set; } = [];
 }
